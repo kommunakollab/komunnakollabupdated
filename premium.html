@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Inner Circle Pass | Kommuna Kollab</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+
+    <style>
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: url('assets/img/2.jpg') center/cover fixed no-repeat;
+        }
+    </style>
+</head>
+
+<body class="text-white">
+
+<!-- NAVBAR -->
+<nav class="fixed top-0 left-0 w-full bg-black/80 z-50 px-6 py-4 flex items-center justify-between">
+    <h1 class="text-xl font-semibold">Kommuna Kollab</h1>
+    <a href="index.html" class="px-3 py-1 border rounded">Home</a>
+</nav>
+
+
+<!-- MAIN CONTENT -->
+<section class="pt-32 px-6 md:px-20 max-w-4xl mx-auto">
+
+    <h1 class="text-5xl font-semibold mb-6">Inner Circle Pass</h1>
+
+    <!-- Description -->
+    <p class="text-gray-300 text-lg leading-relaxed mb-8">
+        Take your creative journey to the next level. With full access to 
+        <strong>Link Up</strong>, you can spotlight and share your creative work,
+        and get hired by the community.
+        <br><br>
+        Plus, enjoy <strong>free Kommuna Kollab event passes</strong> and 
+        <strong>special discounts</strong> on equipment and studio bookings.
+        <br><br>
+        A smarter way to grow your craft.
+    </p>
+
+    <!-- PRICE BOX -->
+    <div class="bg-white/10 p-6 rounded-xl border border-white/20 mb-8">
+        <h2 class="text-2xl font-semibold">Membership Fee</h2>
+        <button id="buyPremium"
+        class="px-6 py-3 bg-white text-black rounded hover:bg-gray-200">
+    Buy Premium – ₱75
+</button>
+
+        <p class="text-gray-300 text-sm mt-3">One-time purchase. Instant activation.</p>
+    </div>
+
+    <!-- PDF UPLOAD -->
+    <div class="bg-white/10 backdrop-blur-md p-6 rounded-xl border border-white/20 mb-8">
+        <h2 class="text-2xl font-semibold mb-3">Upload Your Work (PDF)</h2>
+        <input type="file" id="portfolioPDF" accept="application/pdf"
+               class="block w-full bg-white/20 p-3 rounded-lg cursor-pointer">
+    </div>
+
+    <!-- JOIN BUTTON -->
+    <button id="joinPremium"
+        class="w-full bg-yellow-400 text-black font-bold py-4 rounded-xl text-lg hover:bg-yellow-300 transition">
+        Join the Inner Circle
+    </button>
+
+</section>
+
+<script>
+// JOIN BUTTON LOGIC
+document.getElementById("joinPremium").addEventListener("click", () => {
+
+    const pdf = document.getElementById("portfolioPDF").files[0];
+
+    if (!pdf) {
+        alert("Please upload your PDF first.");
+        return;
+    }
+
+    // Save simple premium status
+    localStorage.setItem("kk_isPremium", "true");
+    localStorage.setItem("kk_portfolio", pdf.name);
+
+    alert("Welcome to the Inner Circle! Your premium membership is now active.");
+
+    // Redirect to Members Page
+    window.location.href = "members.html";
+});
+</script>
+
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js"></script>
+
+<script>
+const firebaseConfig = {
+  apiKey: "AIzaSyCW54uiSqmP0_ruZnp7MGBAtp6v3G9XD4A",
+  authDomain: "kommunakollab.firebaseapp.com",
+  projectId: "kommunakollab",
+  storageBucket: "kommunakollab.firebasestorage.app",
+  messagingSenderId: "804121046636",
+  appId: "1:804121046636:web:7bfb3e6a0cd48f0eea7249",
+  measurementId: "G-XWT64NGD03"
+};
+
+firebase.initializeApp(firebaseConfig);
+const auth = firebase.auth();
+const db = firebase.firestore();
+
+document.getElementById("buyPremium").addEventListener("click", async () => {
+  const user = auth.currentUser;
+
+  if (!user) {
+    alert("You must log in first!");
+    window.location.href = "login.html";
+    return;
+  }
+
+  await db.collection("members").doc(user.uid).update({
+    premium: true
+  });
+
+  alert(`Thank you for the purchase! Welcome to Premium, ${user.displayName}!`);
+
+  window.location.href = "upload_portfolio.html";
+});
+</script>
+
+</body>
+</html>

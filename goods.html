@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Rent the Goods | Kommuna Kollab</title>
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+
+  <style>
+    body {
+      font-family: "Poppins", sans-serif;
+      background: url("assets/img/2.jpg") center/cover fixed no-repeat;
+    }
+  </style>
+</head>
+
+<body class="text-white">
+
+<!-- NAV -->
+<div class="fixed top-0 left-0 w-full bg-black/70 px-6 py-4 flex justify-between items-center z-50">
+  <h1 class="text-lg font-semibold">Rent the Goods</h1>
+  <a href="index.html" class="px-3 py-1 border rounded hover:bg-white hover:text-black transition">Back</a>
+</div>
+
+<section class="pt-24 pb-16 px-6">
+
+  <h1 class="text-4xl md:text-5xl font-semibold text-center mb-4">Rent the Goods</h1>
+  <p class="text-center text-gray-300 mb-8">Browse equipment listed by the community. GCash is a temporary demo payment option; no payment is processed.</p>
+
+  <div class="max-w-3xl mx-auto bg-black/50 p-6 rounded-2xl border border-white/10 mb-8">
+    <p class="font-semibold text-orange-300 mb-2">Adding photos later</p>
+    <p class="text-gray-300 text-sm">Put your image in <code>assets/img/equipment/</code>, then set that image path on its listing in <code>assets/js/goods-listings.js</code>. Listings without photos use a placeholder.</p>
+  </div>
+
+  <div class="max-w-6xl mx-auto flex flex-col md:flex-row gap-3 mb-8">
+    <label class="sr-only" for="equipmentSearch">Search equipment</label>
+    <input id="equipmentSearch" type="search" placeholder="Search instruments or owners..."
+      class="flex-1 p-3 rounded-lg bg-black/60 border border-white/20 text-white">
+    <label class="sr-only" for="equipmentCategory">Filter by category</label>
+    <select id="equipmentCategory" class="p-3 rounded-lg bg-black/80 border border-white/20 text-white">
+      <option value="all">All equipment</option>
+      <option value="guitar">Guitars</option>
+      <option value="bass">Bass</option>
+      <option value="drums">Drums &amp; percussion</option>
+      <option value="keys">Keyboards</option>
+      <option value="vocals">Microphones</option>
+    </select>
+    <a href="post_equipment.html" class="p-3 rounded-lg bg-orange-500 text-black font-semibold text-center">List your gear</a>
+  </div>
+
+  <p id="equipmentStatus" class="max-w-6xl mx-auto text-sm text-gray-300 mb-4" aria-live="polite"></p>
+  <div id="equipmentGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 max-w-6xl mx-auto"></div>
+
+</section>
+
+<script type="module" src="assets/js/goods-listings.js"></script>
+</body>
+</html>

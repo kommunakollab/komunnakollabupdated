@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Rent the Goods | Kommuna Kollab</title>
+
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+
+<style>
+  body {
+    font-family: "Poppins", sans-serif;
+    background: none !important;
+    color: white;
+  }
+  body::before {
+    content: "";
+    background: url("assets/img/2.jpg") center/cover fixed no-repeat;
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    opacity: 0.96;
+  }
+  .popup-bg {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.75);
+    backdrop-filter: blur(3px);
+    z-index: 60;
+    justify-content: center;
+    align-items: center;
+  }
+  .popup-bg.show { display: flex; }
+</style>
+</head>
+
+<body class="text-white">
+
+<!-- NAV -->
+<div class="fixed top-0 left-0 w-full bg-black/70 px-6 py-4 flex justify-between items-center z-50 shadow">
+  <h1 class="text-lg font-semibold">Rent the Goods</h1>
+  <a href="goods.html" class="px-3 py-1 border rounded hover:bg-white hover:text-black transition">Back</a>
+</div>
+
+<section class="pt-24 pb-16 px-6">
+  <div class="max-w-3xl mx-auto bg-black/50 p-8 rounded-2xl border border-white/10">
+
+    <h1 id="goodTitle" class="text-center text-3xl font-semibold mb-6">Loading...</h1>
+
+    <p class="mb-2"><strong>Model:</strong> <span id="goodModel"></span></p>
+    <p class="mb-4"><strong>Description:</strong> <span id="goodDescription"></span></p>
+    <p class="mb-4"><strong>Year:</strong> <span id="goodYear"></span></p>
+
+    <p class="text-xl text-yellow-400 font-bold">₱<span id="goodPrice">0</span> per day</p>
+
+    <div class="flex items-center gap-2 mt-2">
+  <span class="text-gray-300">Stars:</span>
+  <div id="starRating" class="flex text-yellow-400 text-2xl select-none">
+    ★★★★★
+  </div>
+  <span id="starCount" class="text-gray-300 ml-2">(0/5)</span>
+</div>
+
+
+
+    <div id="starProgress" class="mt-2 text-center text-yellow-300"></div>
+
+    <button id="openRent"
+      class="mt-6 w-full bg-orange-600 hover:bg-orange-700 text-black py-3 rounded-lg font-semibold">
+      RENT THE GOODS
+    </button>
+    <p id="rentalStatus" class="mt-3 text-center text-orange-200 text-sm" role="status"></p>
+  </div>
+</section>
+
+<!-- PAYMENT POPUP -->
+<div id="paymentPopup" class="popup-bg">
+  <div class="bg-black/60 p-6 rounded-xl w-96 border border-white/10">
+    <h2 class="text-xl font-bold text-center mb-4">Select Payment Method</h2>
+
+    <div class="space-y-3">
+      <button class="paymentOption w-full p-3 bg-white/10 rounded text-left" data-method="gcash">💙 GCash (demo payment)</button>
+    </div>
+
+    <p class="text-sm text-gray-300 mt-3">GCash is a demo payment only. No GCash details are requested and no payment or charge is processed.</p>
+
+    <button id="finalPayBtn"
+      class="w-full mt-4 bg-gray-600 opacity-40 text-black p-2 rounded" disabled>
+      Continue
+    </button>
+
+    <button id="closePayment" class="mt-3 w-full bg-red-600 p-2 rounded">Cancel</button>
+  </div>
+</div>
+
+<!-- CONFIRM POPUP -->
+<div id="confirmPopup" class="popup-bg">
+  <div class="bg-black/60 p-6 rounded-xl border border-white/10 w-80 text-center">
+    <h2 class="text-xl font-bold mb-3">Confirm Rental</h2>
+    <p id="confirmText" class="text-gray-300 mb-4"></p>
+
+    <button id="confirmYes" class="w-full bg-orange-600 p-2 rounded mb-2">Confirm Rental</button>
+    <button id="confirmNo" class="w-full bg-white/20 p-2 rounded">Cancel</button>
+  </div>
+</div>
+
+<script type="module">
+const params = new URLSearchParams(window.location.search);
+const data = {
+  owner: params.get("title") || "Community member",
+  model: params.get("model") || "Community equipment",
+  description: params.get("description") || "Community equipment listing.",
+  year: params.get("year") || "Community listing",
+  price: Number(params.get("price")) || 0
+};
+
+document.getElementById("goodTitle").textContent = data.owner;
+document.getElementById("goodModel").textContent = data.model;
+document.getElementById("goodDescription").textContent = data.description;
+document.getElementById("goodYear").textContent = data.year;
+document.getElementById("goodPrice").textContent = data.price.toLocaleString("en-PH");
+
+const paymentPopup = document.getElementById("paymentPopup");
+const confirmPopup = document.getElementById("confirmPopup");
+const finalPayButton = document.getElementById("finalPayBtn");
+const status = document.getElementById("rentalStatus");
+let selectedMethod = null;
+
+function getStars() {
+  return Number(localStorage.getItem("userStars") || 0);
+}
+
+function updateStarsUI() {
+  const stars = getStars();
+  document.getElementById("starRating").textContent =
+    Array.from({ length: 5 }, (_, index) => index < stars ? "★" : "☆").join("");
+  document.getElementById("starCount").textContent = `(${stars}/5)`;
+}
+
+document.getElementById("openRent").addEventListener("click", () => {
+  selectedMethod = null;
+  finalPayButton.disabled = true;
+  finalPayButton.classList.add("opacity-40");
+  paymentPopup.classList.add("show");
+});
+
+document.getElementById("closePayment").addEventListener("click", () => {
+  paymentPopup.classList.remove("show");
+});
+
+document.getElementById("confirmNo").addEventListener("click", () => {
+  confirmPopup.classList.remove("show");
+});
+
+document.querySelectorAll(".paymentOption").forEach((button) => {
+  button.addEventListener("click", () => {
+    selectedMethod = button.dataset.method;
+    finalPayButton.disabled = false;
+    finalPayButton.classList.remove("opacity-40");
+  });
+});
+
+finalPayButton.addEventListener("click", () => {
+  if (selectedMethod !== "gcash") return;
+  document.getElementById("confirmText").textContent =
+    `Confirm renting ${data.model} from ${data.owner}? GCash is a demo payment only; no payment will be taken.`;
+  paymentPopup.classList.remove("show");
+  confirmPopup.classList.add("show");
+});
+
+document.getElementById("confirmYes").addEventListener("click", () => {
+  if (selectedMethod !== "gcash") return;
+  confirmPopup.classList.remove("show");
+
+  const nextStars = getStars() + 1;
+  const rewardUnlocked = nextStars >= 5;
+  localStorage.setItem("userStars", String(rewardUnlocked ? 0 : nextStars));
+  updateStarsUI();
+
+  status.textContent = rewardUnlocked
+    ? "Rental request confirmed. GCash is a demo payment only; no payment was processed. A free-rental reward was unlocked."
+    : "Rental request confirmed. GCash is a demo payment only; no payment was processed.";
+});
+
+updateStarsUI();
+</script>
+
+</body>
+</html>

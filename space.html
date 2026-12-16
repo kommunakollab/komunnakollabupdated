@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Find a Space | Kommuna Kollab</title>
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+
+  <style>
+    body { font-family: "Poppins", sans-serif; background: url("assets/img/2.jpg") center/cover fixed no-repeat; color: #fff; }
+    .muted { color: #cbd5e1; }
+    /* small popup wrapper reused */
+    .popup-bg { display:none; position:fixed; inset:0; background:rgba(0,0,0,0.7); z-index:60; align-items:center; justify-content:center; }
+    .popup-bg.show { display:flex; }
+    .card { background: rgba(0,0,0,0.6); border:1px solid rgba(255,255,255,0.06); border-radius:12px; }
+  </style>
+</head>
+<body class="text-white">
+
+<!-- NAV -->
+<div class="fixed top-0 left-0 w-full bg-black/70 px-6 py-3 flex items-center z-50">
+  <div class="flex items-center gap-4">
+    <a href="index.html" class="font-semibold">Find a Space</a>
+    <span id="navStars" class="text-yellow-300 font-semibold">Stars: 0</span>
+  </div>
+  <div class="ml-auto">
+    <a href="index.html" class="px-3 py-1 border rounded hover:bg-white hover:text-black transition">Back</a>
+  </div>
+</div>
+
+<main class="pt-20 pb-16 px-6 md:px-20">
+
+  <h1 class="text-4xl md:text-5xl font-semibold mb-3 text-center">Find and Book a Studio</h1>
+  <p class="text-center text-orange-200 text-sm mb-10">Search Google Maps for a venue anywhere, then select it to see booking details on the right.</p>
+
+  <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+
+    <!-- MAP -->
+    <div class="card p-4 rounded-2xl border border-white/10">
+      <h2 class="text-2xl font-semibold mb-2">Search Studio Locations</h2>
+      <p class="muted text-sm mb-4">Search for a studio in any city or area. Enter the venue details below to add it to the booking list.</p>
+      <form id="mapSearchForm" class="flex gap-2 mb-3">
+        <label class="sr-only" for="mapSearch">Search nearby studios</label>
+        <input id="mapSearch" class="min-w-0 flex-1 p-3 rounded bg-white text-black" value="recording studio University Belt Manila">
+        <button class="px-4 rounded bg-orange-500 text-black font-semibold" type="submit">Search</button>
+      </form>
+      <div class="w-full h-[420px] rounded-xl overflow-hidden bg-white/5 relative">
+        <iframe id="studioMap" title="Google Maps results for studios near the University Belt, Manila"
+          class="w-full h-full border-0" loading="lazy" referrerpolicy="no-referrer-when-downgrade"
+          src="https://www.google.com/maps?q=recording+studio+University+Belt+Manila&output=embed"></iframe>
+      </div>
+      <a id="openMapResults" href="https://www.google.com/maps/search/?api=1&amp;query=recording+studio+University+Belt+Manila"
+        target="_blank" rel="noopener noreferrer" class="inline-block mt-3 text-orange-300 underline">Open results in Google Maps</a>
+      <form id="mapStudioForm" class="mt-5 border-t border-white/10 pt-4 space-y-3">
+        <h3 class="font-semibold">Use a studio from Google Maps</h3>
+        <p class="muted text-xs">Google Maps search is embedded for privacy and does not send clicked markers to this page. Enter the venue details you find there.</p>
+        <label class="sr-only" for="mapStudioName">Studio name</label>
+        <input id="mapStudioName" required class="w-full p-3 rounded bg-white text-black" placeholder="Studio name">
+        <label class="sr-only" for="mapStudioLocation">Studio address or area</label>
+        <input id="mapStudioLocation" required class="w-full p-3 rounded bg-white text-black" placeholder="Address or area">
+        <label class="sr-only" for="mapStudioPrice">Hourly studio price</label>
+        <input id="mapStudioPrice" type="number" min="1" step="1" required class="w-full p-3 rounded bg-white text-black" placeholder="Hourly price (₱)">
+        <button type="submit" class="w-full bg-orange-500 text-black font-semibold p-3 rounded">Add this studio to the list</button>
+      </form>
+    </div>
+
+    <!-- REAL-TIME STUDIO LIST -->
+    <div class="card p-6 rounded-2xl border border-white/10">
+      <h2 class="text-2xl font-semibold mb-2">Studio Listings</h2>
+      <p class="muted text-sm mb-3">Community listings and venues you add are filtered by the city or area searched above. Choose one to open its booking details here.</p>
+      <p id="studioListStatus" class="text-xs text-orange-200 mb-3" role="status" aria-live="polite">Loading studio listings...</p>
+      <div id="studioList" class="space-y-3 max-h-[480px] overflow-y-auto"></div>
+      <div id="selectedStudioPanel" class="hidden relative mt-4 bg-black/95 border border-white/20 rounded-xl p-4 shadow-xl" aria-live="polite"></div>
+    </div>
+
+  </div>
+</main>
+
+<!-- PAYMENT POPUP -->
+<div id="paymentPopup" class="popup-bg">
+  <div class="bg-black/70 w-[420px] p-6 rounded-xl border border-white/10">
+    <h3 class="text-xl font-semibold text-center mb-3">Select Payment Method</h3>
+
+    <div class="space-y-3">
+      <button class="paymentOption w-full p-3 bg-white/6 rounded text-left" data-method="gcash">💙 GCash (demo payment)</button>
+    </div>
+    <p class="muted text-sm mt-3">GCash payment is a demo only. No GCash details are requested and no payment or charge is processed.</p>
+
+    <button id="finalPayBtn" disabled class="mt-4 w-full bg-gray-600 opacity-40 p-3 rounded">Continue</button>
+    <button id="closePayment" class="mt-3 w-full bg-white/10 p-3 rounded">Cancel</button>
+  </div>
+</div>
+
+<!-- CONFIRM POPUP -->
+<div id="confirmPopup" class="popup-bg">
+  <div class="bg-black/70 w-[360px] p-6 rounded-xl border border-white/10 text-center">
+    <h3 class="text-lg font-semibold mb-2">Confirm Booking</h3>
+    <p id="confirmText" class="muted mb-4"></p>
+    <button id="confirmYes" class="w-full bg-orange-600 p-2 rounded mb-2">Confirm Booking</button>
+    <button id="confirmNo" class="w-full bg-white/10 p-2 rounded">Cancel</button>
+  </div>
+</div>
+
+<!-- PROCESSING CARD (right panel mimic) -->
+<div id="processingPanel" class="hidden fixed right-10 top-28 w-[560px] h-[420px] card p-6 rounded-2xl border border-white/10 z-40 flex items-center justify-center">
+  <div class="text-center">
+    <div class="animate-spin rounded-full h-12 w-12 border-t-4 border-white mx-auto mb-4"></div>
+    <div class="muted">Processing your booking...</div>
+  </div>
+</div>
+
+<script type="module">
+import { db } from "./assets/js/firebase.js";
+import { collection, onSnapshot } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+/*
+  space.html
+  - GCash is the temporary no-charge payment option
+  - Local star system (localStorage)
+  - FREE booking unlocked at 5 stars (next booking free), resets to 0 after free used
+  - No stuck loading
+*/
+
+let liveStudios = [];
+let mapStudios = [];
+let currentStudios = [];
+let selectedStudioId = null;
+let communityListingsUnavailable = false;
+
+// ---------- Helpers: star system (local) ----------
+function getLocalStars(){ return Number(localStorage.getItem("kk_stars") || 0); }
+function setLocalStars(n){ localStorage.setItem("kk_stars", String(n)); }
+function getLocalFree(){ return localStorage.getItem("kk_free") === "1"; }
+function setLocalFree(v){ localStorage.setItem("kk_free", v ? "1" : "0"); }
+
+function updateNavStars(){
+  document.getElementById("navStars").innerText = `Stars: ${getLocalStars()}`;
+}
+
+function updateStudioStarsUI(panel){
+  // panel: element that may show star progress (we use nav only here)
+  // if you later add progress inside studioDetails, update here
+  updateNavStars();
+}
+
+// ---------- UI: select studio and show its details over the map ----------
+function makeStudioElement(tag, className, text) {
+  const element = document.createElement(tag);
+  element.className = className;
+  element.textContent = text;
+  return element;
+}
+
+function selectStudio(studio) {
+  const selected = typeof studio === "string"
+    ? currentStudios.find((item) => item.name === studio)
+    : studio;
+  if (!selected) return;
+
+  selectedStudioId = selected.id || selected.name;
+  const panel = document.getElementById("selectedStudioPanel");
+  panel.replaceChildren();
+  panel.append(makeStudioElement("h2", "text-xl font-semibold mb-1", selected.name));
+  panel.append(makeStudioElement(
+    "p",
+    "text-xs font-semibold mb-2 " + (selected.source === "map" ? "text-orange-300" : "text-green-300"),
+    selected.source === "map" ? "SELECTED FROM GOOGLE MAPS" : "COMMUNITY LISTING"
+  ));
+  panel.append(makeStudioElement("p", "muted text-sm", selected.location || "University Belt, Manila"));
+  panel.append(makeStudioElement("p", "muted text-sm mt-1", `Studio Price: ₱${selected.price} / hour`));
+  panel.append(makeStudioElement("p", "muted text-sm", `Kommuna Kollab Fee: ₱${selected.fee} / booking`));
+  panel.append(makeStudioElement("p", "text-yellow-300 font-semibold mt-1", `Total: ₱${selected.price + selected.fee} / hour`));
+  panel.append(makeStudioElement("p", "muted text-sm mt-1", `Availability: ${selected.availability || "Contact studio"}`));
+
+  if (selected.features.length) {
+    const features = document.createElement("ul");
+    features.className = "list-disc pl-5 text-gray-200 text-sm mt-1 mb-3";
+    selected.features.forEach((feature) => {
+      features.append(makeStudioElement("li", "", feature));
+    });
+    panel.append(features);
+  }
+
+  const dateLabel = makeStudioElement("label", "muted block text-sm mb-1", "Choose a date:");
+  dateLabel.htmlFor = "datePick";
+  const dateInput = makeStudioElement("input", "w-full mb-2 bg-white p-2 rounded text-black", "");
+  dateInput.id = "datePick";
+  dateInput.type = "date";
+  const timeLabel = makeStudioElement("label", "muted block text-sm mb-1", "Choose a time:");
+  timeLabel.htmlFor = "timePick";
+  const timeInput = makeStudioElement("input", "w-full mb-3 bg-white p-2 rounded text-black", "");
+  timeInput.id = "timePick";
+  timeInput.type = "time";
+  const bookButton = makeStudioElement("button", "w-full bg-orange-500 hover:bg-orange-600 text-black font-semibold py-2 rounded-lg", "Book this studio");
+  bookButton.type = "button";
+  bookButton.addEventListener("click", () => bookNow(selected));
+  const closeButton = makeStudioElement("button", "absolute top-2 right-3 text-gray-300 hover:text-white", "×");
+  closeButton.type = "button";
+  closeButton.setAttribute("aria-label", "Close studio details");
+  closeButton.addEventListener("click", () => panel.classList.add("hidden"));
+
+  panel.append(dateLabel, dateInput, timeLabel, timeInput, bookButton, closeButton);
+  panel.classList.remove("hidden");
+  renderStudioList(currentStudios);
+  panel.scrollIntoView({ behavior: "smooth", block: "nearest" });
+}
+
+// ---------- Booking workflow ----------
+let pendingBooking = null; // store selected booking details until payment confirmed
+
+function bookNow(studio){
+  const date = document.getElementById("datePick")?.value;
+  const time = document.getElementById("timePick")?.value;
+
+  if(!date || !time){
+    alert("Please select a date and time.");
+    return;
+  }
+
+  pendingBooking = {
+    studio,
+    studioName: studio.name,
+    date,
+    time,
+    price: studio.price,
+    fee: studio.fee,
+    total: studio.price + studio.fee
+  };
+
+  // If user has free booking unlocked, use it immediately and skip payment
+  if(getLocalFree()){
+    // show processing, then success, consume free and reset stars to 0
+    showProcessingPanel();
+    setTimeout(()=>{
+      hideProcessingPanel();
+      alert("🎉 Free booking request received. No payment was processed.");
+      setLocalFree(false);
+      setLocalStars(0); // reset after free used
+      updateStudioStarsUI();
+      // show confirmation details
+      showBookingConfirmation(pendingBooking, true);
+      pendingBooking = null;
+    }, 900);
+    return;
+  }
+
+  // otherwise open payment popup
+  openPaymentPopupForPending();
+}
+
+function showBookingConfirmation(booking, wasFree=false){
+  const panel = document.getElementById("selectedStudioPanel");
+  panel.replaceChildren();
+  panel.append(makeStudioElement("h2", "text-xl font-semibold mb-2", "Booking Confirmed"));
+  panel.append(makeStudioElement("p", "muted text-sm", booking.studioName));
+  panel.append(makeStudioElement("p", "muted text-sm", `${booking.date} at ${booking.time}`));
+  panel.append(makeStudioElement("p", "muted text-sm mt-2", `Studio Price: ₱${booking.price}`));
+  panel.append(makeStudioElement("p", "muted text-sm", `Kommuna Kollab Fee: ₱${booking.fee}`));
+  panel.append(makeStudioElement("p", "text-yellow-300 font-semibold", `Total: ₱${booking.total}`));
+  panel.append(makeStudioElement(
+    "p",
+    "text-green-300 text-sm mt-2",
+    wasFree ? "Free-rental reward used." : "You earned +1 star."
+  ));
+  panel.append(makeStudioElement("p", "text-orange-200 text-xs mt-1", "No payment was processed."));
+  const doneButton = makeStudioElement("button", "mt-3 bg-white text-black px-4 py-2 rounded", "Done");
+  doneButton.type = "button";
+  doneButton.addEventListener("click", () => panel.classList.add("hidden"));
+  panel.append(doneButton);
+  panel.classList.remove("hidden");
+}
+
+// ---------- Processing UI ----------
+function showProcessingPanel(){ document.getElementById("processingPanel").classList.remove("hidden"); }
+function hideProcessingPanel(){ document.getElementById("processingPanel").classList.add("hidden"); }
+
+// ---------- Payment popup logic ----------
+const paymentPopup = document.getElementById("paymentPopup");
+const confirmPopup = document.getElementById("confirmPopup");
+const processingPanel = document.getElementById("processingPanel");
+
+function openPaymentPopupForPending(){
+  selectedMethod = null;
+  disableFinalPay();
+
+  document.getElementById("confirmText").innerText =
+    `Confirm booking for ${pendingBooking.studioName}? GCash is a demo payment only; no payment will be taken.`;
+
+  paymentPopup.classList.add("show");
+}
+
+document.getElementById("closePayment").onclick = ()=> paymentPopup.classList.remove("show");
+document.getElementById("confirmNo").onclick = ()=> confirmPopup.classList.remove("show");
+
+// payment option buttons
+let selectedMethod = null;
+document.querySelectorAll(".paymentOption").forEach(btn=>{
+  btn.addEventListener("click", ()=>{
+    selectedMethod = btn.dataset.method;
+    enableFinalPay();
+  });
+});
+
+function disableFinalPay(){ const b=document.getElementById("finalPayBtn"); b.disabled=true; b.classList.add("opacity-40"); }
+function enableFinalPay(){ const b=document.getElementById("finalPayBtn"); b.disabled=false; b.classList.remove("opacity-40"); }
+
+// finalPayBtn opens confirm popup (we already filled confirmText)
+document.getElementById("finalPayBtn").onclick = ()=>{
+  if(selectedMethod !== "gcash") return;
+  paymentPopup.classList.remove("show");
+  confirmPopup.classList.add("show");
+};
+
+// confirmYes performs the simulated payment, adds star, shows confirmation
+document.getElementById("confirmYes").onclick = async ()=>{
+  confirmPopup.classList.remove("show");
+  showProcessingPanel();
+
+  // simulate payment processing delay
+  setTimeout(()=>{
+    hideProcessingPanel();
+
+    // Stars are stored locally; no payment record is created.
+    let stars = getLocalStars();
+    stars++;
+    if(stars >= 5){
+      // reach 5: unlock free booking for next time and keep stars at 5 for display
+      setLocalFree(true);
+      alert("🎉 You reached 5 stars! Your next booking will be free.");
+      // keep stars at 5 (we show 5 until free is used)
+      setLocalStars(5);
+    } else {
+      setLocalStars(stars);
+      alert("Booking request received. GCash is a demo payment only; no payment was processed. You earned +1 star.");
+    }
+
+    // update nav UI & show booking confirmation
+    updateStudioStarsUI();
+
+    // display booking confirmation and consume/clear pendingBooking
+    showBookingConfirmation(pendingBooking, false);
+    pendingBooking = null;
+
+  }, 900);
+};
+
+// init nav stars on page load
+updateNavStars();
+
+const studioList = document.getElementById("studioList");
+const studioListStatus = document.getElementById("studioListStatus");
+const mapSearchInput = document.getElementById("mapSearch");
+const locationSearchStopWords = new Set([
+  "a", "an", "and", "around", "available", "city", "cities", "find", "for",
+  "in", "list", "metro", "near", "nearby", "of", "only", "philippines",
+  "ph", "recording", "rent", "rental", "search", "show", "space", "spaces",
+  "studio", "studios", "the"
+]);
+
+function normalizeLocation(value) {
+  return String(value || "")
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase();
+}
+
+function getLocationSearchTerms() {
+  return normalizeLocation(mapSearchInput.value)
+    .split(/[^a-z0-9]+/)
+    .filter((term) => term.length > 1 && !locationSearchStopWords.has(term));
+}
+
+function filterStudiosByLocation(studios) {
+  const searchTerms = getLocationSearchTerms();
+  if (!searchTerms.length) return studios;
+
+  return studios.filter((studio) => {
+    const location = normalizeLocation(studio.location);
+    return searchTerms.some((term) => location.includes(term));
+  });
+}
+
+function updateStudioListStatus(allStudios) {
+  const searchTerms = getLocationSearchTerms();
+  const locationLabel = searchTerms.join(" ");
+  const matchCount = currentStudios.length;
+  let message;
+
+  if (searchTerms.length) {
+    message = matchCount
+      ? `${matchCount} studio location${matchCount === 1 ? "" : "s"} found for ${locationLabel}.`
+      : `No studios found for ${locationLabel}. Search another area or add a venue from Google Maps.`;
+  } else {
+    message = allStudios.length
+      ? `${matchCount} studio listing${matchCount === 1 ? "" : "s"} available.`
+      : "No community studios listed yet. Search for any venue above to add it.";
+  }
+
+  if (communityListingsUnavailable) {
+    message += " Live community listings are unavailable.";
+  }
+  studioListStatus.textContent = message;
+}
+
+function mapStudioListing(documentSnapshot) {
+  const data = documentSnapshot.data();
+  const name = data.name || data.studioName || data.title;
+  const price = Number(data.price);
+  if (!name || !Number.isFinite(price) || price <= 0) return null;
+
+  return {
+    id: documentSnapshot.id,
+    name,
+    price,
+    fee: Number(data.fee) || 50,
+    location: data.location || "Location not provided",
+    availability: data.availability || "Contact studio",
+    features: Array.isArray(data.features)
+      ? data.features.filter((feature) => typeof feature === "string")
+      : [],
+    source: "community"
+  };
+}
+
+function renderStudioList(studiosToRender) {
+  currentStudios = filterStudiosByLocation(studiosToRender);
+  studioList.replaceChildren();
+
+  if (selectedStudioId && !currentStudios.some((studio) => (studio.id || studio.name) === selectedStudioId)) {
+    selectedStudioId = null;
+    document.getElementById("selectedStudioPanel").classList.add("hidden");
+  }
+
+  if (!currentStudios.length) {
+    const searchTerms = getLocationSearchTerms();
+    const emptyMessage = searchTerms.length
+      ? `No studios match ${searchTerms.join(" ")}. Search another area or add a venue from Google Maps.`
+      : "No studios listed yet. Search for any venue above to add it.";
+    studioList.append(makeStudioElement("p", "muted text-sm", emptyMessage));
+    updateStudioListStatus(studiosToRender);
+    return;
+  }
+
+  currentStudios.forEach((studio) => {
+    const studioId = studio.id || studio.name;
+    const selected = studioId === selectedStudioId;
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = `w-full text-left p-4 rounded-xl border transition ${
+      selected ? "bg-orange-500/20 border-orange-300" : "bg-white/5 border-white/10 hover:bg-white/10"
+    }`;
+    button.setAttribute("aria-pressed", String(selected));
+    button.append(makeStudioElement("span", "block font-semibold", studio.name));
+    button.append(makeStudioElement(
+      "span",
+      `block text-xs mt-1 ${studio.source === "map" ? "text-orange-300" : "text-green-300"}`,
+      studio.source === "map" ? "GOOGLE MAPS LOCATION" : "COMMUNITY LISTING"
+    ));
+    button.append(makeStudioElement("span", "block text-sm text-gray-300 mt-2", studio.location));
+    button.append(makeStudioElement("span", "block text-sm text-yellow-300 mt-1", `₱${studio.price} / hour`));
+    button.append(makeStudioElement("span", "block text-xs text-gray-400 mt-1", `Availability: ${studio.availability}`));
+    button.addEventListener("click", () => selectStudio(studio));
+    studioList.append(button);
+  });
+  updateStudioListStatus(studiosToRender);
+}
+
+renderStudioList([]);
+studioListStatus.textContent = "Loading community listings...";
+
+onSnapshot(collection(db, "studios"), (snapshot) => {
+  liveStudios = snapshot.docs.map(mapStudioListing).filter(Boolean);
+  communityListingsUnavailable = false;
+  renderStudioList([...mapStudios, ...liveStudios]);
+}, (error) => {
+  console.error("Could not load live studio listings:", error);
+  liveStudios = [];
+  communityListingsUnavailable = true;
+  renderStudioList(mapStudios);
+});
+
+const mapSearchForm = document.getElementById("mapSearchForm");
+function updateMapSearch(query) {
+  const searchQuery = query.trim() || "recording studio University Belt Manila";
+  mapSearchInput.value = searchQuery;
+  const encodedQuery = encodeURIComponent(searchQuery);
+  document.getElementById("studioMap").src = `https://www.google.com/maps?q=${encodedQuery}&output=embed`;
+  document.getElementById("openMapResults").href = `https://www.google.com/maps/search/?api=1&query=${encodedQuery}`;
+  renderStudioList([...mapStudios, ...liveStudios]);
+}
+
+mapSearchForm.addEventListener("submit", (event)=>{
+  event.preventDefault();
+  updateMapSearch(mapSearchInput.value);
+});
+
+const mapStudioForm = document.getElementById("mapStudioForm");
+mapStudioForm.addEventListener("submit", (event) => {
+  event.preventDefault();
+  const name = document.getElementById("mapStudioName").value.trim();
+  const location = document.getElementById("mapStudioLocation").value.trim();
+  const price = Number(document.getElementById("mapStudioPrice").value);
+  if (!name || !location || !Number.isFinite(price) || price <= 0) return;
+
+  const studio = {
+    id: `map-${Date.now()}`,
+    name,
+    location,
+    price,
+    fee: 50,
+    availability: "Confirm with venue",
+    features: [],
+    source: "map"
+  };
+  mapStudios.unshift(studio);
+  updateMapSearch(location);
+  selectStudio(studio);
+  studioListStatus.textContent = `Location added. ${studioListStatus.textContent} Confirm the venue's price and availability before booking.`;
+  mapStudioForm.reset();
+});
+
+</script>
+
+</body>
+</html>

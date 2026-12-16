@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Post Equipment | Kommuna Kollab</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <style> body{font-family:'Poppins',sans-serif;background:url('assets/img/2.jpg') center/cover fixed no-repeat;} </style>
+</head>
+<body class="text-white">
+
+<nav class="fixed top-0 left-0 w-full z-50 bg-black/80 px-6 py-4 flex items-center justify-between">
+  <div class="text-lg font-medium">Kommuna Kollab</div>
+  <div><a href="index.html" class="px-3 py-1 border rounded hover:bg-white hover:text-black transition">Back</a></div>
+</nav>
+
+<section class="pt-28 px-6 md:px-20 min-h-screen">
+  <div class="max-w-xl mx-auto bg-black/70 p-8 rounded">
+    <h1 class="text-2xl mb-4">Post Equipment</h1>
+    <p class="text-gray-300 mb-4">Sign in to list gear. Add your display name, item details, price, and a photo; new public listings appear live in Rent the Goods.</p>
+
+    <form id="equipmentForm" class="space-y-3">
+      <label class="block text-sm text-gray-300">Your Display Name</label>
+      <input id="ownerName" class="w-full p-3 rounded bg-white/10" autocomplete="name" required>
+
+      <label class="block text-sm text-gray-300">Category</label>
+      <select id="category" class="w-full p-3 rounded bg-white/10">
+        <option value="guitar">Guitar</option>
+        <option value="bass">Bass</option>
+        <option value="drums">Drums &amp; Percussion</option>
+        <option value="keys">Keyboard</option>
+        <option value="mics">Microphone</option>
+        <option value="camera">Camera</option>
+        <option value="tripod">Tripod</option>
+        <option value="other">Other</option>
+      </select>
+
+      <label class="block text-sm text-gray-300">Title</label>
+      <input id="title" class="w-full p-3 rounded bg-white/10" placeholder="e.g. Fender FA-345CE" required>
+
+      <label class="block text-sm text-gray-300">Description</label>
+      <textarea id="description" class="w-full p-3 rounded bg-white/10" rows="4"></textarea>
+
+      <label class="block text-sm text-gray-300">Price (per day)</label>
+      <input id="price" type="number" min="1" step="1" class="w-full p-3 rounded bg-white/10" required>
+
+      <label class="block text-sm text-gray-300">Equipment Photo</label>
+      <input id="photo" type="file" accept="image/jpeg,image/png,image/webp" class="w-full p-2 bg-white/10 rounded" required>
+      <img id="photoPreview" class="hidden max-h-56 w-full rounded-lg object-cover" alt="Equipment photo preview">
+      <p class="text-xs text-gray-400">JPEG, PNG, or WebP; maximum 5 MB.</p>
+
+      <label class="block text-sm text-gray-300">Upload ID (for verification)</label>
+      <input id="idUpload" type="file" accept="image/*,application/pdf" class="w-full p-2 bg-white/10 rounded">
+
+      <div class="flex gap-3 pt-4">
+        <button id="saveListing" type="submit" class="px-4 py-2 bg-orange-500 text-black rounded font-semibold">Save Listing</button>
+        <button id="uploadIdBtn" type="button" class="px-4 py-2 border rounded">Upload ID Only</button>
+      </div>
+      <div id="status" class="text-sm text-gray-300 mt-3" role="status" aria-live="polite"></div>
+    </form>
+  </div>
+</section>
+
+<script type="module" src="assets/js/post_equipment.js"></script>
+</body>
+</html>
