@@ -127,6 +127,48 @@ let mapStudios = [];
 let currentStudios = [];
 let selectedStudioId = null;
 let communityListingsUnavailable = false;
+const manilaStudios = [
+  {
+    id: "directory-sampaloc-creative-hub",
+    name: "Sampaloc Creative Hub",
+    location: "Sampaloc, Manila",
+    price: 150,
+    fee: 50,
+    availability: "10AM - 8PM",
+    features: ["Lighting Setup", "Backdrops", "Small Photo Studio"],
+    source: "directory"
+  },
+  {
+    id: "directory-espana-art-studio",
+    name: "España Art Studio",
+    location: "España Blvd, Sampaloc, Manila",
+    price: 120,
+    fee: 50,
+    availability: "9AM - 9PM",
+    features: ["White Wall", "Natural Lighting", "Basic Gear"],
+    source: "directory"
+  },
+  {
+    id: "directory-recto-film-loft",
+    name: "Recto Film Loft",
+    location: "Recto, Manila",
+    price: 180,
+    fee: 50,
+    availability: "11AM - 10PM",
+    features: ["Film Lights", "Props", "Rooftop View"],
+    source: "directory"
+  },
+  {
+    id: "directory-taft-production-bay",
+    name: "Taft Production Bay",
+    location: "Taft Ave, Manila",
+    price: 200,
+    fee: 50,
+    availability: "Open 24 Hours",
+    features: ["Video Lighting", "Audio Booth", "Large Area"],
+    source: "directory"
+  }
+];
 
 // ---------- Helpers: star system (local) ----------
 function getLocalStars(){ return Number(localStorage.getItem("kk_stars") || 0); }
@@ -144,7 +186,7 @@ function updateStudioStarsUI(panel){
   updateNavStars();
 }
 
-// ---------- UI: select studio and show its details over the map ----------
+// ---------- UI: select studio and show its details on the right ----------
 function makeStudioElement(tag, className, text) {
   const element = document.createElement(tag);
   element.className = className;
@@ -165,7 +207,11 @@ function selectStudio(studio) {
   panel.append(makeStudioElement(
     "p",
     "text-xs font-semibold mb-2 " + (selected.source === "map" ? "text-orange-300" : "text-green-300"),
-    selected.source === "map" ? "SELECTED FROM GOOGLE MAPS" : "COMMUNITY LISTING"
+    selected.source === "map"
+      ? "SELECTED FROM GOOGLE MAPS"
+      : selected.source === "directory"
+        ? "MANILA STUDIO"
+        : "COMMUNITY LISTING"
   ));
   panel.append(makeStudioElement("p", "muted text-sm", selected.location || "University Belt, Manila"));
   panel.append(makeStudioElement("p", "muted text-sm mt-1", `Studio Price: ₱${selected.price} / hour`));
@@ -381,6 +427,16 @@ function filterStudiosByLocation(studios) {
   });
 }
 
+function getAllStudios() {
+  const seen = new Set();
+  return [...mapStudios, ...liveStudios, ...manilaStudios].filter((studio) => {
+    const key = `${normalizeLocation(studio.name)}|${normalizeLocation(studio.location)}`;
+    if (seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  });
+}
+
 function updateStudioListStatus(allStudios) {
   const searchTerms = getLocationSearchTerms();
   const locationLabel = searchTerms.join(" ");
@@ -455,7 +511,11 @@ function renderStudioList(studiosToRender) {
     button.append(makeStudioElement(
       "span",
       `block text-xs mt-1 ${studio.source === "map" ? "text-orange-300" : "text-green-300"}`,
-      studio.source === "map" ? "GOOGLE MAPS LOCATION" : "COMMUNITY LISTING"
+      studio.source === "map"
+        ? "GOOGLE MAPS LOCATION"
+        : studio.source === "directory"
+          ? "MANILA STUDIO"
+          : "COMMUNITY LISTING"
     ));
     button.append(makeStudioElement("span", "block text-sm text-gray-300 mt-2", studio.location));
     button.append(makeStudioElement("span", "block text-sm text-yellow-300 mt-1", `₱${studio.price} / hour`));
@@ -466,18 +526,18 @@ function renderStudioList(studiosToRender) {
   updateStudioListStatus(studiosToRender);
 }
 
-renderStudioList([]);
+renderStudioList(getAllStudios());
 studioListStatus.textContent = "Loading community listings...";
 
 onSnapshot(collection(db, "studios"), (snapshot) => {
   liveStudios = snapshot.docs.map(mapStudioListing).filter(Boolean);
   communityListingsUnavailable = false;
-  renderStudioList([...mapStudios, ...liveStudios]);
+  renderStudioList(getAllStudios());
 }, (error) => {
   console.error("Could not load live studio listings:", error);
   liveStudios = [];
   communityListingsUnavailable = true;
-  renderStudioList(mapStudios);
+  renderStudioList(getAllStudios());
 });
 
 const mapSearchForm = document.getElementById("mapSearchForm");
@@ -487,7 +547,7 @@ function updateMapSearch(query) {
   const encodedQuery = encodeURIComponent(searchQuery);
   document.getElementById("studioMap").src = `https://www.google.com/maps?q=${encodedQuery}&output=embed`;
   document.getElementById("openMapResults").href = `https://www.google.com/maps/search/?api=1&query=${encodedQuery}`;
-  renderStudioList([...mapStudios, ...liveStudios]);
+  renderStudioList(getAllStudios());
 }
 
 mapSearchForm.addEventListener("submit", (event)=>{
